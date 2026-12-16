@@ -71,6 +71,23 @@ export interface ResourceItem {
 }
 
 /**
+ * Tipo de acción anotada en el registro de actividad.
+ */
+export type ActivityKind = 'damage' | 'heal' | 'spell' | 'trait' | 'rest' | 'adjust';
+
+/**
+ * Entrada del registro de actividad. Guarda textos ya resueltos para que siga
+ * siendo legible aunque el conjuro o rasgo se elimine después.
+ */
+export interface ActivityLogEntry {
+  id: string;
+  timestamp: string;
+  kind: ActivityKind;
+  title: string;
+  detail: string;
+}
+
+/**
  * Estado unificado del personaje en ejecución.
  */
 export interface CharacterState {
@@ -78,6 +95,8 @@ export interface CharacterState {
   health: HealthRecord;
   spellSlots: SpellSlotsMap;
   resources: ResourceItem[];
+  /** Más reciente primero. Ausente en fichas anteriores al registro. */
+  activityLog?: ActivityLogEntry[];
 }
 
 /**
@@ -90,4 +109,5 @@ export interface CharacterBackupPayload {
   health: HealthRecord;
   spellSlots?: SpellSlotsMap;
   resources: ResourceItem[];
+  activityLog?: ActivityLogEntry[];
 }

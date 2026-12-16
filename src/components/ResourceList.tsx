@@ -24,7 +24,7 @@ interface ResourceListProps {
   onRestoreResource: (id: string) => void;
   onDeleteResource: (id: string) => void;
   onAddResource: (newResource: ResourceItem) => void;
-  onSpendSpellSlot: (level: number) => void;
+  onSpendSpellSlot: (level: number, resourceId?: string) => void;
   onRestoreSpellSlot: (level: number) => void;
   onUpdateResourceDetails?: (id: string, details: { url?: string; description: string; range?: string }) => void;
 }

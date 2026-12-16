@@ -1,5 +1,6 @@
 import { CharacterState } from '../domain/types';
 import { createDefaultSpellSlots } from '../domain/spells';
+import { sanitizeActivityLog } from '../domain/activity-log';
 import { CharacterRosterState, MAX_CHARACTERS } from '../domain/roster';
 
 export const STORAGE_KEY = 'pathfinder_character_v1';
@@ -136,6 +137,7 @@ export function loadCharacterRoster(): CharacterRosterState {
         const characters: CharacterState[] = validEntries.slice(0, MAX_CHARACTERS).map((c) => ({
           ...c,
           spellSlots: { ...defaultSlots, ...(c.spellSlots || {}) },
+          activityLog: sanitizeActivityLog(c.activityLog),
         }));
 
         const validActiveId = characters.some((c) => c.profile.id === activeId)

@@ -9,6 +9,7 @@ import {
 } from './types';
 import { createDefaultSpellSlots } from './spells';
 import { isValidHttpUrl } from './resources';
+import { sanitizeActivityLog } from './activity-log';
 
 /**
  * Genera el payload de respaldo normalizado con schemaVersion 1.1.0 y marca temporal ISO.
@@ -21,6 +22,7 @@ export function createBackupPayload(state: CharacterState): CharacterBackupPaylo
     health: { ...state.health },
     spellSlots: JSON.parse(JSON.stringify(state.spellSlots)),
     resources: state.resources.map((r) => ({ ...r })),
+    activityLog: (state.activityLog ?? []).map((e) => ({ ...e })),
   };
 }
 
@@ -178,6 +180,7 @@ export function validateBackupPayload(data: unknown): ValidationResult {
       health: health as HealthRecord,
       spellSlots,
       resources: normalizedResources,
+      activityLog: sanitizeActivityLog(payload.activityLog),
     },
   };
 }

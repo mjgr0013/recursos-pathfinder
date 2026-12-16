@@ -12,6 +12,7 @@ interface TopBarActionsProps {
   onOpenBackup: () => void;
   onOpenFormulaGuide: () => void;
   onOpenLongRest: () => void;
+  onOpenActivityLog: () => void;
   onExportPdf?: () => void;
   layoutMode?: LayoutMode;
   onToggleLayout?: () => void;
@@ -28,6 +29,7 @@ export const TopBarActions: React.FC<TopBarActionsProps> = ({
   onOpenBackup,
   onOpenFormulaGuide,
   onOpenLongRest,
+  onOpenActivityLog,
   onExportPdf,
   layoutMode = 'standard',
   onToggleLayout,
@@ -153,6 +155,20 @@ export const TopBarActions: React.FC<TopBarActionsProps> = ({
               <span className="bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40 px-1.5 py-0.5 rounded text-[10px] font-black shrink-0">
                 {`${charactersCount}/${maxCharacters}`}
               </span>
+            </button>
+
+            {/* Activity log */}
+            <button
+              type="button"
+              onClick={() => handleAction(onOpenActivityLog)}
+              className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors touch-btn"
+              role="menuitem"
+            >
+              <span className="text-base shrink-0">📖</span>
+              <div>
+                <div className="font-bold text-slate-900 dark:text-slate-100">Registro</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">Conjuros, rasgos, daños y curaciones</div>
+              </div>
             </button>
 
             {/* Option 2: Data and Backups */}

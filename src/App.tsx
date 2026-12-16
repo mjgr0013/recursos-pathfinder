@@ -24,24 +24,27 @@ import { LongRestModal } from './components/LongRestModal';
 import { BackupModal } from './components/BackupModal';
 import { CharacterRosterModal } from './components/CharacterRosterModal';
 import { FormulaGuideModal } from './components/FormulaGuideModal';
+import { ActivityLogModal } from './components/ActivityLogModal';
 import { TopBarActions } from './components/TopBarActions';
 import {
-  spendResource,
   restoreResource,
   deleteResource,
-  applyLongRest,
-  updateResourceMaxUses,
-  updateResourceUses,
   updateResourceDetails,
   UpdateResourceDetailsInput,
   sortResources,
 } from './domain/resources';
+import { restoreSpellSlot } from './domain/spells';
 import {
-  spendSpellSlot,
-  restoreSpellSlot,
-  updateSpellSlotMax,
-  updateSpellSlotValues,
-} from './domain/spells';
+  castSpellWithLog,
+  clearActivityLog,
+  longRestWithLog,
+  spendResourceWithLog,
+  updateHealthWithLog,
+  updateResourceMaxUsesWithLog,
+  updateResourceUsesWithLog,
+  updateSpellSlotMaxWithLog,
+  updateSpellSlotValuesWithLog,
+} from './domain/activity-log';
 import { generateRandomCharacter } from './domain/generator';
 import {
   ThemeId,
@@ -61,6 +64,7 @@ export default function App() {
   const [isLongRestModalOpen, setIsLongRestModalOpen] = useState(false);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [isFormulaGuideOpen, setIsFormulaGuideOpen] = useState(false);
+  const [isActivityLogOpen, setIsActivityLogOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -124,10 +128,7 @@ export default function App() {
   };
 
   const handleSpendResource = (id: string) => {
-    setCharacterState((prev) => ({
-      ...prev,
-      resources: prev.resources.map((r) => (r.id === id ? spendResource(r) : r)),
-    }));
+    setCharacterState((prev) => spendResourceWithLog(prev, id));
   };
 
   const handleRestoreResource = (id: string) => {
@@ -154,18 +155,12 @@ export default function App() {
   };
 
   const handleUpdateResourceMaxUses = (id: string, newMax: number) => {
-    setCharacterState((prev) => ({
-      ...prev,
-      resources: updateResourceMaxUses(prev.resources, id, newMax),
-    }));
+    setCharacterState((prev) => updateResourceMaxUsesWithLog(prev, id, newMax));
     showToast('Usos máximos actualizados');
   };
 
   const handleUpdateResourceUses = (id: string, newAvailable: number, newMax: number) => {
-    setCharacterState((prev) => ({
-      ...prev,
-      resources: updateResourceUses(prev.resources, id, newAvailable, newMax),
-    }));
+    setCharacterState((prev) => updateResourceUsesWithLog(prev, id, newAvailable, newMax));
     showToast('Usos actualizados');
   };
 
@@ -177,11 +172,8 @@ export default function App() {
     showToast('Detalles actualizados');
   };
 
-  const handleSpendSlot = (level: number) => {
-    setCharacterState((prev) => ({
-      ...prev,
-      spellSlots: spendSpellSlot(prev.spellSlots, level),
-    }));
+  const handleSpendSlot = (level: number, resourceId?: string) => {
+    setCharacterState((prev) => castSpellWithLog(prev, level, resourceId));
   };
 
   const handleRestoreSlot = (level: number) => {
@@ -192,23 +184,17 @@ export default function App() {
   };
 
   const handleUpdateMaxSlots = (level: number, newMax: number) => {
-    setCharacterState((prev) => ({
-      ...prev,
-      spellSlots: updateSpellSlotMax(prev.spellSlots, level, newMax),
-    }));
+    setCharacterState((prev) => updateSpellSlotMaxWithLog(prev, level, newMax));
     showToast(`Espacios nivel ${level} actualizados`);
   };
 
   const handleUpdateSpellSlotValues = (level: number, newAvailable: number, newMax: number) => {
-    setCharacterState((prev) => ({
-      ...prev,
-      spellSlots: updateSpellSlotValues(prev.spellSlots, level, newAvailable, newMax),
-    }));
+    setCharacterState((prev) => updateSpellSlotValuesWithLog(prev, level, newAvailable, newMax));
     showToast(`Espacios nivel ${level} actualizados`);
   };
 
   const handleConfirmLongRest = () => {
-    setCharacterState((prev) => applyLongRest(prev));
+    setCharacterState((prev) => longRestWithLog(prev));
     setIsLongRestModalOpen(false);
     showToast('¡Descanso Largo completado! Recursos, espacios y salud restaurados.');
   };
@@ -283,11 +269,8 @@ export default function App() {
   const healthTracker = (
     <HealthTracker
       health={characterState.health}
-      onUpdateHealth={(newHealth) =>
-        setCharacterState((prev) => ({
-          ...prev,
-          health: newHealth,
-        }))
+      onUpdateHealth={(newHealth, action) =>
+        setCharacterState((prev) => updateHealthWithLog(prev, newHealth, action))
       }
     />
   );
@@ -346,6 +329,7 @@ export default function App() {
           onOpenRoster={() => setIsRosterModalOpen(true)}
           onOpenBackup={() => setIsBackupModalOpen(true)}
           onOpenFormulaGuide={() => setIsFormulaGuideOpen(true)}
+          onOpenActivityLog={() => setIsActivityLogOpen(true)}
           onOpenLongRest={() => setIsLongRestModalOpen(true)}
           onExportPdf={() => window.print()}
           layoutMode={layoutMode}
@@ -406,6 +390,15 @@ export default function App() {
         isOpen={isLongRestModalOpen}
         onConfirm={handleConfirmLongRest}
         onClose={() => setIsLongRestModalOpen(false)}
+      />
+
+      {/* Activity Log Modal */}
+      <ActivityLogModal
+        isOpen={isActivityLogOpen}
+        characterName={characterState.profile.name}
+        entries={characterState.activityLog ?? []}
+        onClear={() => setCharacterState(clearActivityLog)}
+        onClose={() => setIsActivityLogOpen(false)}
       />
 
       {/* Backup Export / Import Modal */}

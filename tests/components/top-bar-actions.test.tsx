@@ -13,6 +13,7 @@ describe('TopBarActions component', () => {
     onOpenBackup: vi.fn(),
     onOpenFormulaGuide: vi.fn(),
     onOpenLongRest: vi.fn(),
+    onOpenActivityLog: vi.fn(),
   };
 
   it('renders the grouped Menu button with character counter and accessibility attributes', () => {

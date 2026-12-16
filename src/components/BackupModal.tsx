@@ -84,6 +84,7 @@ export const BackupModal: React.FC<BackupModalProps> = ({
             health: result.payload.health,
             spellSlots: result.payload.spellSlots ?? createDefaultSpellSlots(),
             resources: result.payload.resources,
+            activityLog: result.payload.activityLog,
           });
           setSuccessMsg(`¡Ficha de "${result.payload.character.name}" cargada con éxito!`);
           setTimeout(() => onClose(), 1200);

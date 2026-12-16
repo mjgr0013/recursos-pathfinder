@@ -16,7 +16,7 @@ interface ResourceTableProps {
   onSpendResource: (id: string) => void;
   onRestoreResource: (id: string) => void;
   onDeleteResource: (id: string) => void;
-  onSpendSpellSlot: (level: number) => void;
+  onSpendSpellSlot: (level: number, resourceId?: string) => void;
   onRestoreSpellSlot: (level: number) => void;
   onUpdateResourceDetails?: (id: string, details: { url?: string; description: string; range?: string }) => void;
   /** Solo para tests: abre directamente el popup de detalle de este recurso. */
@@ -113,7 +113,9 @@ export const ResourceTable: React.FC<ResourceTableProps> = ({
                             type="button"
                             disabled={usage.isOutOfUses}
                             onClick={() =>
-                              isSpellSlot ? onSpendSpellSlot(resource.spellLevel!) : onSpendResource(resource.id)
+                              isSpellSlot
+                                ? onSpendSpellSlot(resource.spellLevel!, resource.id)
+                                : onSpendResource(resource.id)
                             }
                             className={`touch-btn px-2.5 font-bold text-xs rounded-lg shadow-sm disabled:opacity-40 disabled:pointer-events-none ${
                               isSpellSlot

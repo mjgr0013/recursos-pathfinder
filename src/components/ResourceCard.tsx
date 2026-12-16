@@ -14,7 +14,7 @@ interface ResourceCardProps {
   characterVariables?: CharacterVariables;
   onSpend: (id: string) => void;
   onDelete: (id: string) => void;
-  onSpendSpellSlot: (level: number) => void;
+  onSpendSpellSlot: (level: number, resourceId?: string) => void;
   onRestore?: (id: string) => void;
   onRestoreSpellSlot?: (level: number) => void;
   onUpdateResourceDetails?: (id: string, details: { url?: string; description: string; range?: string }) => void;
@@ -62,7 +62,7 @@ export const ResourceCard: React.FC<ResourceCardProps> = ({
 
   const handleSpendClick = () => {
     if (isLeveledSpell) {
-      onSpendSpellSlot(resource.spellLevel!);
+      onSpendSpellSlot(resource.spellLevel!, resource.id);
     } else {
       onSpend(resource.id);
     }

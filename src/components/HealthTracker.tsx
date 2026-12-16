@@ -7,11 +7,12 @@ import {
   updateMaxHp,
   getConsciousnessState,
 } from '../domain/health';
+import { HealthAction } from '../domain/activity-log';
 import { ModalOverlay } from './ModalOverlay';
 
 interface HealthTrackerProps {
   health: HealthRecord;
-  onUpdateHealth: (updated: HealthRecord) => void;
+  onUpdateHealth: (updated: HealthRecord, action: HealthAction) => void;
 }
 
 const UI_PREFS_KEY = 'pathfinder_ui_prefs_v1';
@@ -63,13 +64,13 @@ export const HealthTracker: React.FC<HealthTrackerProps> = ({ health, onUpdateHe
   const handleDamage = (amount: number) => {
     if (amount <= 0) return;
     triggerFeedback('damage');
-    onUpdateHealth(applyDamage(health, amount));
+    onUpdateHealth(applyDamage(health, amount), { type: 'damage', amount });
   };
 
   const handleHeal = (amount: number) => {
     if (amount <= 0) return;
     triggerFeedback('heal');
-    onUpdateHealth(applyHealing(health, amount));
+    onUpdateHealth(applyHealing(health, amount), { type: 'heal', amount });
   };
 
   const handleCustomAction = (type: 'damage' | 'heal') => {
@@ -364,7 +365,7 @@ export const HealthTracker: React.FC<HealthTrackerProps> = ({ health, onUpdateHe
                 type="button"
                 onClick={() => {
                   const newMax = Math.max(1, Math.floor(editingMaxHp === '' ? 1 : editingMaxHp));
-                  onUpdateHealth(updateMaxHp(health, newMax));
+                  onUpdateHealth(updateMaxHp(health, newMax), { type: 'max' });
                   setIsEditingMax(false);
                 }}
                 className="flex-1 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-bold py-2 rounded-lg touch-btn text-xs shadow-sm transition-colors"
@@ -408,7 +409,7 @@ export const HealthTracker: React.FC<HealthTrackerProps> = ({ health, onUpdateHe
                 type="button"
                 onClick={() => {
                   const newTemp = Math.max(0, Math.floor(editingTempHp === '' ? 0 : editingTempHp));
-                  onUpdateHealth(setTempHp(health, newTemp));
+                  onUpdateHealth(setTempHp(health, newTemp), { type: 'temp' });
                   setIsEditingTemp(false);
                 }}
                 className="flex-1 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-bold py-2 rounded-lg touch-btn text-xs shadow-sm transition-colors"
